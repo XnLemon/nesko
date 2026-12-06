@@ -4,7 +4,7 @@
 
 ## Remote repository work
 
-The client supports repository and authenticated-user lookup, fork creation, issue lookup/list/update, issue comments, and pull-request lookup/list/create/update. Pull-request operations also include changed files and commits, submitted and pending reviews, inline review comments and replies, reviewer requests/removals, branch updates, and explicit merge requests.
+The client supports repository and authenticated-user lookup, fork creation and readiness polling (`WaitForFork`), branch/tag/tree/file-content inspection (`ListBranches`, `ListTags`, `ListTree`, `GetFileContent`), issue creation/search/lookup/list/update, issue comments, release management and release-note generation (`ListReleases`, `GetLatestRelease`, `GetReleaseByTag`, `GenerateReleaseNotes`, `CreateRelease`, `UpdateRelease`), and pull-request lookup/list/create/update. Pull-request operations also include changed files and commits, submitted and pending reviews, inline review comments and replies, reviewer requests/removals, branch updates, and explicit merge requests.
 
 Branch updates and merges require the caller to provide the expected PR head SHA. This guards against applying an operation to a head that changed after the caller inspected the PR. Merge method is explicitly selected by the caller.
 
@@ -12,7 +12,7 @@ The adapter returns typed `go-github` response values. Fork creation can be acce
 
 ## CI and webhooks
 
-Check-run listing and combined commit status lookup expose CI state. GitHub Actions operations include run and attempt details, job listing, short-lived log URLs, workflow dispatch, rerunning workflows or failed jobs, rerunning one job, and cancelling a run. Log URLs should be treated as credentials and omitted from logs.
+Check-run listing and combined commit status lookup expose CI state. GitHub Actions operations include workflow listing (`ListWorkflows`), run and attempt details, job listing, short-lived log URLs, workflow dispatch, rerunning workflows or failed jobs, rerunning one job, and cancelling a run. Log URLs should be treated as credentials and omitted from logs.
 
 `WebhookReceiver` implements `http.Handler`. It accepts POST requests, requires and verifies the GitHub SHA-256 signature, parses recognized event types into typed payloads, and passes event type, delivery ID, and payload to a caller handler. The default body limit is 25 MiB. An optional event allowlist returns 204 for unselected events; successful handling returns 202 and handler errors return 500. The receiver does not persist or deduplicate deliveries. The caller uses delivery ID as an idempotency key and should enqueue long-running work.
 

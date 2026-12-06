@@ -4,7 +4,7 @@
 
 ## 远端仓库操作
 
-客户端支持仓库与当前认证用户查询、创建 fork、等待 fork 就绪（`WaitForFork`）、分支与标签列表（`ListBranches`/`ListTags`）、issue 创建/搜索/查询/列表/更新、issue 评论、Release 列表/最新/按 tag 查询/自动生成 Release Notes/创建与更新（`ListReleases`/`GetLatestRelease`/`GetReleaseByTag`/`GenerateReleaseNotes`/`CreateRelease`/`UpdateRelease`），以及 PR 查询/列表/创建/更新。PR 操作还包括变更文件与 commit、已提交和待提交 review、行内 review 评论与回复、请求或移除 reviewer、更新分支和显式合并。
+客户端支持仓库与当前认证用户查询、创建 fork、等待 fork 就绪（`WaitForFork`）、分支/标签/文件树与文件内容读取（`ListBranches`/`ListTags`/`ListTree`/`GetFileContent`）、issue 创建/搜索/查询/列表/更新、issue 评论、Release 列表/最新/按 tag 查询/自动生成 Release Notes/创建与更新（`ListReleases`/`GetLatestRelease`/`GetReleaseByTag`/`GenerateReleaseNotes`/`CreateRelease`/`UpdateRelease`），以及 PR 查询/列表/创建/更新。PR 操作还包括变更文件与 commit、已提交和待提交 review、行内 review 评论与回复、请求或移除 reviewer、更新分支和显式合并。
 
 更新分支与合并必须由调用方提供预期 PR head SHA，避免对检查之后已变化的 head 执行操作。合并方式由调用方显式选择。
 
