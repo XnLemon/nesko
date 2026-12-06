@@ -69,8 +69,35 @@ func handleAgentRecord(record rpcRecord, promptID string, promptAccepted bool, r
 		}
 	case "extension_error":
 		return promptAccepted, nil, fmt.Errorf("pi extension error: %s", record.Error)
+	case "message_end", "turn_end":
+		if msgErr := extractRPCMessageError(record); msgErr != "" {
+			return promptAccepted, nil, fmt.Errorf("pi model error: %s", msgErr)
+		}
+	case "agent_end":
+		if msgErr := extractRPCMessageError(record); msgErr != "" {
+			return promptAccepted, nil, fmt.Errorf("pi model error: %s", msgErr)
+		}
 	}
 	return promptAccepted, nil, nil
+}
+
+func extractRPCMessageError(record rpcRecord) string {
+	if record.Message != nil && (record.Message.StopReason == "error" || record.Message.ErrorMessage != "") {
+		if record.Message.ErrorMessage != "" {
+			return record.Message.ErrorMessage
+		}
+		return "model stopped with error"
+	}
+	for i := len(record.Messages) - 1; i >= 0; i-- {
+		msg := record.Messages[i]
+		if msg.StopReason == "error" || msg.ErrorMessage != "" {
+			if msg.ErrorMessage != "" {
+				return msg.ErrorMessage
+			}
+			return "model stopped with error"
+		}
+	}
+	return ""
 }
 
 func handlePromptResponse(record rpcRecord, promptID string, promptAccepted bool, report ports.ExecutionReporter) (bool, error) {

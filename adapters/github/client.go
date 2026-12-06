@@ -25,7 +25,7 @@ type Config struct {
 	Timeout     time.Duration
 }
 
-// Client provides GitHub repository, issue, pull request, check, and Actions operations.
+// Client provides GitHub repository, issue, pull request, release, check, and Actions operations.
 type Client struct {
 	api *gh.Client
 }

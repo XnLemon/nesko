@@ -94,6 +94,23 @@ func (r *TicketRepository) Get(ctx context.Context, ticketID string) (nesko.Tick
 	return ticket, nil
 }
 
+// GetByNumber loads a ticket by its sequential display number.
+func (r *TicketRepository) GetByNumber(ctx context.Context, number int64) (nesko.Ticket, error) {
+	if number < 1 {
+		return nesko.Ticket{}, fmt.Errorf("%w: ticket number %d", nesko.ErrTicketNotFound, number)
+	}
+	ticket, err := scanTicket(r.database.QueryRowContext(ctx,
+		"SELECT "+ticketColumns+" FROM tickets WHERE number = ?", number,
+	))
+	if errors.Is(err, sql.ErrNoRows) {
+		return nesko.Ticket{}, fmt.Errorf("%w: TKT-%06d", nesko.ErrTicketNotFound, number)
+	}
+	if err != nil {
+		return nesko.Ticket{}, fmt.Errorf("load ticket TKT-%06d: %w", number, err)
+	}
+	return ticket, nil
+}
+
 // MarkAcknowledged stores the message ID returned by the channel adapter.
 func (r *TicketRepository) MarkAcknowledged(ctx context.Context, ticketID, replyMessageID string) error {
 	result, err := r.database.ExecContext(ctx, `

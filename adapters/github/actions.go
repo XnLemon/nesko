@@ -10,6 +10,18 @@ import (
 	gh "github.com/google/go-github/v93/github"
 )
 
+// ListWorkflows returns one page of GitHub Actions workflows configured in a repository.
+func (c *Client) ListWorkflows(ctx context.Context, ref RepositoryRef, page PageOptions) (*gh.Workflows, error) {
+	if err := ref.validate(); err != nil {
+		return nil, err
+	}
+	workflows, _, err := c.api.Actions.ListWorkflows(ctx, ref.Owner, ref.Name, page.listOptions())
+	if err != nil {
+		return nil, fmt.Errorf("list GitHub Actions workflows for %s/%s: %w", ref.Owner, ref.Name, err)
+	}
+	return workflows, nil
+}
+
 // ListWorkflowRuns returns one page of Actions runs for a repository.
 func (c *Client) ListWorkflowRuns(ctx context.Context, ref RepositoryRef, query WorkflowRunQuery) (*gh.WorkflowRuns, error) {
 	if err := ref.validate(); err != nil {

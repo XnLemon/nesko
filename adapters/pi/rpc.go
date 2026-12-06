@@ -25,15 +25,23 @@ type rpcCommand struct {
 	Message string `json:"message,omitempty"`
 }
 
+type rpcMessageSummary struct {
+	Role         string `json:"role"`
+	StopReason   string `json:"stopReason"`
+	ErrorMessage string `json:"errorMessage"`
+}
+
 type rpcRecord struct {
-	Type     string          `json:"type"`
-	ID       string          `json:"id"`
-	Success  bool            `json:"success"`
-	Error    string          `json:"error"`
-	Data     json.RawMessage `json:"data"`
-	Aborted  bool            `json:"aborted"`
-	ToolName string          `json:"toolName"`
-	IsError  bool            `json:"isError"`
+	Type     string              `json:"type"`
+	ID       string              `json:"id"`
+	Success  bool                `json:"success"`
+	Error    string              `json:"error"`
+	Data     json.RawMessage     `json:"data"`
+	Aborted  bool                `json:"aborted"`
+	ToolName string              `json:"toolName"`
+	IsError  bool                `json:"isError"`
+	Message  *rpcMessageSummary  `json:"message"`
+	Messages []rpcMessageSummary `json:"messages"`
 }
 
 type tailBuffer struct {

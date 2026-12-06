@@ -40,13 +40,19 @@ func normalizeMessage(event *larkim.P2MessageReceiveV1, policy GatewayConfig) (n
 		return nesko.IncomingRequest{}, false
 	}
 
+	replyToID := strings.TrimSpace(value(message.ParentId))
+	if replyToID == "" {
+		replyToID = strings.TrimSpace(value(message.RootId))
+	}
+
 	return nesko.IncomingRequest{
-		Channel:        nesko.ChannelFeishu,
-		MessageID:      messageID,
-		ConversationID: conversationID,
-		RequesterID:    requesterID,
-		Text:           text,
-		ReceivedAt:     messageTime(message.CreateTime),
+		Channel:          nesko.ChannelFeishu,
+		MessageID:        messageID,
+		ConversationID:   conversationID,
+		RequesterID:      requesterID,
+		ReplyToMessageID: replyToID,
+		Text:             text,
+		ReceivedAt:       messageTime(message.CreateTime),
 	}, true
 }
 

@@ -11,12 +11,13 @@ const ChannelFeishu = "feishu"
 
 // IncomingRequest is the normalized request passed from a channel adapter.
 type IncomingRequest struct {
-	Channel        string
-	MessageID      string
-	ConversationID string
-	RequesterID    string
-	Text           string
-	ReceivedAt     time.Time
+	Channel          string
+	MessageID        string
+	ConversationID   string
+	RequesterID      string
+	ReplyToMessageID string
+	Text             string
+	ReceivedAt       time.Time
 }
 
 // Validate checks that the request can be routed and deduplicated safely.

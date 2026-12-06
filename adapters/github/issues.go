@@ -2,11 +2,70 @@ package github
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"strings"
 
 	gh "github.com/google/go-github/v93/github"
 )
+
+// NewIssue describes an issue to create in a repository.
+type NewIssue struct {
+	Title     string
+	Body      string
+	Labels    []string
+	Assignees []string
+	Milestone int
+}
+
+// CreateIssue opens a new issue in the repository.
+func (c *Client) CreateIssue(ctx context.Context, ref RepositoryRef, input NewIssue) (*gh.Issue, error) {
+	if err := ref.validate(); err != nil {
+		return nil, err
+	}
+	title := strings.TrimSpace(input.Title)
+	if title == "" {
+		return nil, errors.New("GitHub issue title is required")
+	}
+	request := gh.CreateIssueRequest{
+		Title:     title,
+		Labels:    input.Labels,
+		Assignees: input.Assignees,
+	}
+	if body := strings.TrimSpace(input.Body); body != "" {
+		request.Body = &body
+	}
+	if input.Milestone > 0 {
+		milestone := input.Milestone
+		request.Milestone = &milestone
+	}
+	issue, _, err := c.api.Issues.Create(ctx, ref.Owner, ref.Name, request)
+	if err != nil {
+		return nil, fmt.Errorf("create GitHub issue in %s/%s: %w", ref.Owner, ref.Name, err)
+	}
+	return issue, nil
+}
+
+// SearchIssues searches repository issues matching the query, excluding pull requests.
+func (c *Client) SearchIssues(ctx context.Context, query string, page PageOptions) ([]*gh.Issue, error) {
+	query = strings.TrimSpace(query)
+	if query == "" {
+		return nil, errors.New("GitHub issue search query is required")
+	}
+	results, _, err := c.api.Search.Issues(ctx, query, &gh.SearchOptions{
+		ListOptions: *page.listOptions(),
+	})
+	if err != nil {
+		return nil, fmt.Errorf("search GitHub issues: %w", err)
+	}
+	filtered := make([]*gh.Issue, 0, len(results.Issues))
+	for _, issue := range results.Issues {
+		if issue.PullRequestLinks == nil {
+			filtered = append(filtered, issue)
+		}
+	}
+	return filtered, nil
+}
 
 // GetIssue loads an issue by number.
 func (c *Client) GetIssue(ctx context.Context, ref RepositoryRef, number int) (*gh.Issue, error) {
