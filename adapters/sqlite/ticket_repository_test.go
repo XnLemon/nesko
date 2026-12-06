@@ -14,7 +14,7 @@ func TestTicketRepositoryGetByNumber(t *testing.T) {
 	if err != nil {
 		t.Fatalf("NewTicketRepository failed: %v", err)
 	}
-	defer repo.Close()
+	defer func() { _ = repo.Close() }()
 
 	created, err := repo.CreateOrGet(context.Background(), nesko.IncomingRequest{
 		Channel:        "terminal",
